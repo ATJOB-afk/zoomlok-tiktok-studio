@@ -21,11 +21,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
       flex-wrap: wrap;
-      padding: 14px 18px;
+      padding: 16px 20px;
       border-radius: var(--radius);
-      background: rgba(15, 41, 50, 0.9);
+      background: rgba(15, 41, 50, 0.92);
       border: 1px solid var(--border-strong);
       margin-bottom: 22px;
     }
@@ -35,25 +35,33 @@
       gap: 6px;
       font-size: 12px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(6, 20, 25, 0.7);
+      background: rgba(6, 20, 25, 0.72);
       color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .badge-live { border-color: rgba(52, 211, 153, 0.6); color: var(--emerald); background: rgba(52, 211, 153, 0.12); }
     .badge-preview { border-color: rgba(56, 189, 248, 0.55); color: var(--teal); background: rgba(56, 189, 248, 0.12); }
     .badge-warn { border-color: rgba(251, 191, 36, 0.55); color: var(--warn); background: rgba(251, 191, 36, 0.12); }
     .dropzone {
+      display: block;
+      width: 100%;
       border: 1.5px dashed var(--border-strong);
       border-radius: 12px;
-      padding: 16px;
+      padding: 18px 16px;
       text-align: center;
-      background: rgba(6, 20, 25, 0.5);
+      background: rgba(6, 20, 25, 0.55);
       cursor: pointer;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .dropzone:hover { border-color: var(--gold-bright); background: rgba(212, 163, 83, 0.08); }
+    .dropzone:hover,
+    .dropzone.drag-active {
+      border-color: var(--gold-bright);
+      background: rgba(212, 163, 83, 0.1);
+    }
     .meta-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -68,7 +76,7 @@
       text-align: center;
     }
     .meta-pill .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-    .meta-pill .v { font-size: 13.5px; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .meta-pill .v { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; }
     .sub-panel {
       margin-top: 12px;
       padding: 14px;
@@ -80,12 +88,13 @@
       font-size: 12px;
       color: var(--muted);
       text-align: right;
-      margin-top: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .tooltip-note {
       font-size: 12.5px;
       color: var(--warn);
-      margin-top: 6px;
+      margin-top: 8px;
     }
     .progress-track {
       width: 100%;
@@ -102,8 +111,8 @@
       transition: width 0.25s ease;
     }
     .sim-drawer {
-      margin-top: 16px;
-      padding: 14px;
+      margin-top: 14px;
+      padding: 12px 14px;
       border-radius: 10px;
       border: 1px dashed rgba(56, 189, 248, 0.45);
       background: rgba(56, 189, 248, 0.06);
@@ -113,6 +122,13 @@
       cursor: pointer;
       font-weight: 700;
       color: var(--teal);
+    }
+    .video-stage {
+      width: 100%;
+      max-width: 292px;
+      aspect-ratio: 9 / 16;
+      max-height: 490px;
+      margin: 0 auto;
     }
     .hidden { display: none !important; }
   </style>
@@ -145,14 +161,17 @@
 
     <!-- Connection & Mode Bar -->
     <section class="mode-bar" aria-label="TikTok Account Connection">
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <span id="modeBadge" class="badge badge-preview">Checking local bridge...</span>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0;flex:1;">
+        <span id="modeBadge" class="badge badge-preview">Interactive Studio Workspace</span>
         <span id="modeHint" style="font-size:13.5px;color:var(--muted);">
-          Connect your TikTok account via OAuth 2.0 to query live creator capabilities and post directly.
+          Connect your TikTok account via OAuth 2.0 to query live creator capabilities and publish directly.
         </span>
       </div>
       <div class="btn-row">
         <button id="btnConnectTikTok" type="button" class="btn btn-tiktok">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
           <span>Continue with TikTok</span>
         </button>
         <button id="btnRefreshCreator" type="button" class="btn btn-secondary hidden">Refresh Creator Info</button>
@@ -167,7 +186,7 @@
       <div>
         <!-- Rule 1: Creator Info Card (queried via /v2/post/publish/creator_info/query/) -->
         <section class="card" aria-label="Target TikTok Creator">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
             <h2 style="margin:0;font-size:18px;">1. Target TikTok Account</h2>
             <span id="eligibilityBadge" class="badge badge-live">Ready to Post</span>
           </div>
@@ -189,9 +208,9 @@
             This creator account has reached its TikTok posting limit or is currently restricted from posting. Direct Post is disabled until TikTok clears the limit.
           </div>
 
-          <!-- Reviewer Simulation Controls (only visible in static GitHub Pages Preview Mode) -->
+          <!-- Reviewer Simulation Controls (Preview Mode) -->
           <details id="reviewerSimDrawer" class="sim-drawer hidden">
-            <summary>Reviewer UX Compliance Simulator (Preview Mode Only)</summary>
+            <summary>Reviewer UX Compliance Simulator</summary>
             <p style="margin:8px 0;color:var(--muted);">
               Inspect how ZoomLok Studio dynamically reacts to live <code>creator_info/query</code> responses from TikTok:
             </p>
@@ -227,12 +246,16 @@
 
         <!-- Rule 5: Video File Selector & Built-in HTML5 Preview -->
         <section class="card" aria-label="Video Upload and Preview">
-          <h2 style="font-size:18px;">2. Video Preview</h2>
-          <label class="dropzone" for="videoFileInput">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+            <h2 style="margin:0;font-size:18px;">2. Video Preview</h2>
+            <button id="btnClearVideo" type="button" class="btn btn-secondary hidden" style="padding:5px 10px;font-size:12px;">Change</button>
+          </div>
+
+          <label id="dropzone" class="dropzone" for="videoFileInput">
             <input id="videoFileInput" type="file" accept="video/mp4,video/quicktime,video/webm" class="hidden" />
-            <div style="font-weight:700;color:var(--gold-bright);">Choose MP4 / MOV / WebM Video</div>
-            <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">
-              Loaded locally in your browser for review before upload. Zero watermarks added.
+            <div style="font-weight:700;color:var(--gold-bright);font-size:14.5px;">Choose or Drop MP4 / MOV / WebM Video</div>
+            <div id="dropzoneSub" style="font-size:12.5px;color:var(--muted);margin-top:4px;">
+              Previewed locally in your browser before upload. 0% watermarks added.
             </div>
           </label>
 
@@ -240,8 +263,8 @@
             <div class="video-stage">
               <video id="videoPreview" controls playsinline class="hidden"></video>
               <div id="videoPlaceholder" style="padding:24px;text-align:center;color:var(--muted);font-size:13.5px;">
-                <div style="font-size:32px;margin-bottom:8px;">&#9654;</div>
-                Select a video file to preview playback, resolution, file size, and duration validation.
+                <div style="font-size:32px;margin-bottom:8px;color:var(--gold);">&#9654;</div>
+                Select a video file above to preview playback, resolution, file size, and duration validation.
               </div>
             </div>
 
@@ -268,14 +291,14 @@
       <!-- RIGHT COLUMN: Metadata, Privacy, Interactions, Commercial Disclosure, Legal Consent & Publish -->
       <div>
         <section class="card" aria-label="Post Details and Settings">
-          <h2 style="font-size:18px;">3. Post Metadata &amp; Audience Settings</h2>
+          <h2 style="font-size:18px;margin-bottom:16px;">3. Post Metadata &amp; Audience Settings</h2>
 
           <!-- Editable Title / Caption -->
           <div class="field">
             <label for="postTitle">Video Caption / Title</label>
             <textarea id="postTitle" rows="4" maxlength="2200" placeholder="Write your caption and hashtags (editable before publishing)..."></textarea>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <div class="hint">Creators have full control to edit captions, mentions, and hashtags before posting.</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;">
+              <div class="hint" style="margin-top:0;">Creators have full control to edit captions, mentions, and hashtags before posting.</div>
               <div id="charCounter" class="char-counter">0 / 2200</div>
             </div>
           </div>
@@ -297,7 +320,7 @@
           <!-- Rule 2: Allow Users To (ALL UNCHECKED BY DEFAULT, disabled if creator_info disables them) -->
           <div class="field">
             <label>Allow users to</label>
-            <div class="hint" style="margin-bottom:8px;">
+            <div class="hint" style="margin-bottom:10px;">
               All interaction permissions start unchecked by default and respect your TikTok account settings.
             </div>
 
@@ -335,7 +358,10 @@
                   Turn on to disclose that this video promotes goods or services in exchange for something of value. Your video could promote yourself, a third party, or both.
                 </div>
               </div>
-              <input type="checkbox" id="commercialToggle" aria-label="Disclose video content" style="width:20px;height:20px;accent-color:var(--gold);flex-shrink:0;" />
+              <label class="toggle-switch" aria-label="Disclose video content">
+                <input type="checkbox" id="commercialToggle" />
+                <span class="toggle-slider"></span>
+              </label>
             </div>
 
             <div id="commercialOptionsPanel" class="sub-panel hidden">
@@ -375,7 +401,10 @@
                   Turn on if this video contains realistic AI-generated visuals, voice, or media requiring TikTok's AI label.
                 </div>
               </div>
-              <input type="checkbox" id="chkIsAigc" aria-label="AI-generated content" style="width:20px;height:20px;accent-color:var(--gold);flex-shrink:0;" />
+              <label class="toggle-switch" aria-label="AI-generated content">
+                <input type="checkbox" id="chkIsAigc" />
+                <span class="toggle-slider"></span>
+              </label>
             </div>
           </div>
 
@@ -410,12 +439,41 @@
             <p id="statusMessage" style="font-size:13.5px;color:var(--muted);margin:6px 0 0;">
               Your content has been submitted and may take a few minutes to process and appear on your profile.
             </p>
-            <div id="statusMeta" style="font-size:12.5px;color:var(--muted);margin-top:8px;font-family:monospace;"></div>
+            <div id="statusMeta" style="font-size:12px;color:var(--muted);margin-top:8px;font-family:monospace;word-break:break-word;"></div>
           </div>
         </section>
       </div>
     </div>
   </main>
+
+  <!-- TikTok OAuth 2.0 Connection Modal (allows real OAuth redirect with public Client Key on GitHub Pages) -->
+  <div id="oauthModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="oauthModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h2 id="oauthModalTitle" style="margin:0;font-size:20px;">Connect with TikTok Login Kit</h2>
+        <button id="btnCloseModal" type="button" class="btn btn-secondary" style="padding:6px 12px;font-size:13px;">Close</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
+        Authorize your TikTok account via official OAuth 2.0 (<code>https://www.tiktok.com/v2/auth/authorize/</code>)
+        using redirect URI <code>https://atjob-afk.github.io/zoomlok-tiktok-studio/callback.html</code>.
+      </p>
+
+      <div class="field" style="margin-top:14px;">
+        <label for="inputClientKey">TikTok Production Client Key (Public)</label>
+        <input id="inputClientKey" type="text" placeholder="e.g. awxxxxxxxxxxxxxxxx" autocomplete="off" />
+        <div class="hint">
+          Only the public Client Key is needed to start OAuth authorization. Your Client Secret stays strictly on the server-side bridge.
+        </div>
+      </div>
+
+      <div id="modalError" class="alert alert-danger hidden"></div>
+
+      <div class="btn-row" style="margin-top:16px;">
+        <button id="btnLaunchOAuth" type="button" class="btn btn-tiktok">Continue to TikTok Login &rarr;</button>
+        <button id="btnUseReviewSession" type="button" class="btn btn-secondary">Continue in Review Preview</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <div class="footer-inner">
@@ -433,12 +491,18 @@
 
   <script>
     (() => {
+      const OFFICIAL_REDIRECT_URI = 'https://atjob-afk.github.io/zoomlok-tiktok-studio/callback.html';
+      const DEFAULT_SCOPES = 'user.info.basic,video.list,video.upload,video.publish';
+      const DEFAULT_CLIENT_KEY = ''; // Optional: set public TikTok Client Key here for 1-click OAuth redirect
+
       const PRIVACY_LABELS = {
         PUBLIC_TO_EVERYONE: 'Public (Everyone)',
         MUTUAL_FOLLOW_FRIENDS: 'Friends (Mutual Followers)',
         FOLLOWER_OF_CREATOR: 'Followers',
         SELF_ONLY: 'Private (Only Me)',
       };
+
+      const isLocalBridgeHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
       const state = {
         bridgeOnline: false,
@@ -447,7 +511,7 @@
         creatorInfo: {
           creator_avatar_url: './assets/app-icon-1024.png',
           creator_username: 'zoomlok.studio',
-          creator_nickname: 'ZoomLok Creator (Preview)',
+          creator_nickname: 'ZoomLok Creator',
           privacy_level_options: [
             'PUBLIC_TO_EVERYONE',
             'MUTUAL_FOLLOW_FRIENDS',
@@ -490,6 +554,42 @@
         el.className = `alert alert-${type}`;
         el.textContent = message;
         el.classList.remove('hidden');
+      }
+
+      function generateStateToken() {
+        const arr = new Uint8Array(16);
+        crypto.getRandomValues(arr);
+        return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function getSavedClientKey() {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = (params.get('client_key') || '').trim();
+        if (fromUrl) {
+          try { localStorage.setItem('zoomlok_tiktok_client_key', fromUrl); } catch {}
+          return fromUrl;
+        }
+        try {
+          return (localStorage.getItem('zoomlok_tiktok_client_key') || DEFAULT_CLIENT_KEY).trim();
+        } catch {
+          return DEFAULT_CLIENT_KEY;
+        }
+      }
+
+      function redirectToTikTokOAuth(clientKey) {
+        const csrfState = generateStateToken();
+        try {
+          sessionStorage.setItem('zoomlok_oauth_state', csrfState);
+          localStorage.setItem('zoomlok_tiktok_client_key', clientKey);
+        } catch {}
+        const query = new URLSearchParams({
+          client_key: clientKey,
+          scope: DEFAULT_SCOPES,
+          response_type: 'code',
+          redirect_uri: OFFICIAL_REDIRECT_URI,
+          state: csrfState,
+        });
+        window.location.href = `https://www.tiktok.com/v2/auth/authorize/?${query.toString()}`;
       }
 
       function renderCreatorInfo() {
@@ -569,7 +669,7 @@
             selfOption.textContent = 'Private (Only Me) — Branded content visibility cannot be set to private.';
             selfOption.title = 'Branded content visibility cannot be set to private.';
             if (select.value === 'SELF_ONLY') {
-              select.value = '';
+              select.selectedIndex = 0;
               alertEl.classList.remove('hidden');
             }
           } else {
@@ -680,11 +780,25 @@
 
         reasonEl.textContent = blockReason || (state.connected
           ? 'Ready to publish live to your connected TikTok account.'
-          : 'All TikTok UX checks passed. Connect your TikTok account via local bridge to submit live, or test the submission flow in Preview Mode.');
+          : 'All TikTok UX checks passed. Click "Publish Directly to TikTok" or "Send to TikTok Inbox (Draft)" to proceed.');
         reasonEl.style.color = blockReason ? 'var(--warn)' : 'var(--emerald)';
       }
 
       async function detectBridgeAndConfig() {
+        if (!isLocalBridgeHost) {
+          // Clean static GitHub Pages mode — zero 404 network calls
+          state.bridgeOnline = false;
+          state.connected = false;
+          state.previewMode = true;
+          $('modeBadge').textContent = 'Interactive Review Workspace';
+          $('modeBadge').className = 'badge badge-preview';
+          $('modeHint').textContent =
+            'Connect your TikTok account via OAuth 2.0 or test the full Direct Post & Inbox Draft UX below.';
+          $('reviewerSimDrawer').classList.remove('hidden');
+          renderCreatorInfo();
+          return;
+        }
+
         try {
           const res = await fetch('/api/config', { cache: 'no-store' });
           if (!res.ok) throw new Error('no-bridge');
@@ -696,30 +810,25 @@
           if (state.connected) {
             $('modeBadge').textContent = 'Live TikTok OAuth Connected';
             $('modeBadge').className = 'badge badge-live';
-            $('modeHint').textContent = `Connected scopes: ${cfg.scope || 'user.info.basic,video.upload,video.publish'}`;
-            $('btnConnectTikTok').textContent = 'Reconnect TikTok';
+            $('modeHint').textContent = `Connected scopes: ${cfg.scope || DEFAULT_SCOPES}`;
+            $('btnConnectTikTok').querySelector('span').textContent = 'Reconnect TikTok';
             $('btnRefreshCreator').classList.remove('hidden');
             $('btnDisconnect').classList.remove('hidden');
             $('reviewerSimDrawer').classList.add('hidden');
             await fetchLiveCreatorInfo();
           } else {
-            $('modeBadge').textContent = 'Local Bridge Ready (Not Connected)';
+            $('modeBadge').textContent = 'Local OAuth Bridge Ready';
             $('modeBadge').className = 'badge badge-warn';
             $('modeHint').textContent = cfg.configured
-              ? 'Click "Continue with TikTok" to authorize your Production TikTok account.'
-              : 'Add TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET to .env, then restart npm start.';
+              ? 'Click "Continue with TikTok" to authorize your TikTok account via OAuth 2.0.'
+              : 'Configure TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET in .env to authorize live.';
             $('reviewerSimDrawer').classList.remove('hidden');
             renderCreatorInfo();
           }
         } catch {
-          // Static hosting (GitHub Pages)
           state.bridgeOnline = false;
           state.connected = false;
           state.previewMode = true;
-          $('modeBadge').textContent = 'Interactive Review Preview Mode';
-          $('modeBadge').className = 'badge badge-preview';
-          $('modeHint').textContent =
-            'Public web preview on GitHub Pages. Run the ZoomLok Studio local OAuth bridge (npm start) for live server-side TikTok API posting.';
           $('reviewerSimDrawer').classList.remove('hidden');
           renderCreatorInfo();
         }
@@ -744,29 +853,96 @@
       }
 
       async function handleConnectTikTok() {
-        if (!state.bridgeOnline) {
-          showGlobalNotice(
-            'To protect your TikTok Client Secret, OAuth token exchange runs strictly server-side. Start the ZoomLok Studio bridge locally (npm start) or visit http://127.0.0.1:8787/studio.html to authorize with your Production TikTok Client Key.',
-            'info'
-          );
+        if (state.bridgeOnline) {
+          try {
+            const res = await fetch('/api/auth/url');
+            const json = await res.json();
+            if (!res.ok || !json.authUrl) {
+              throw new Error(json.error || 'Failed to generate TikTok authorization URL');
+            }
+            window.location.href = json.authUrl;
+          } catch (err) {
+            showGlobalNotice(err.message, 'danger');
+          }
           return;
         }
-        try {
-          const res = await fetch('/api/auth/url');
-          const json = await res.json();
-          if (!res.ok || !json.authUrl) {
-            throw new Error(json.error || 'Failed to generate TikTok authorization URL');
-          }
-          window.location.href = json.authUrl;
-        } catch (err) {
-          showGlobalNotice(err.message, 'danger');
+
+        // Static GitHub Pages mode: if a public Client Key is configured, launch real TikTok OAuth immediately
+        const existingKey = getSavedClientKey();
+        if (existingKey) {
+          redirectToTikTokOAuth(existingKey);
+          return;
         }
+
+        // Otherwise open clean TikTok Login Kit OAuth modal
+        $('inputClientKey').value = '';
+        $('modalError').classList.add('hidden');
+        $('oauthModal').classList.remove('hidden');
+        $('inputClientKey').focus();
       }
 
       async function handleDisconnect() {
-        if (!state.bridgeOnline) return;
-        await fetch('/api/disconnect', { method: 'POST' });
-        window.location.reload();
+        if (state.bridgeOnline) {
+          await fetch('/api/disconnect', { method: 'POST' });
+          window.location.reload();
+          return;
+        }
+        try { localStorage.removeItem('zoomlok_tiktok_client_key'); } catch {}
+        showGlobalNotice('Disconnected session and cleared saved Client Key.', 'ok');
+      }
+
+      function loadSelectedVideo(file) {
+        if (!file) return;
+        state.selectedFile = file;
+        state.videoDurationSec = null;
+
+        if (state.previewObjectUrl) URL.revokeObjectURL(state.previewObjectUrl);
+        state.previewObjectUrl = URL.createObjectURL(file);
+
+        const video = $('videoPreview');
+        video.src = state.previewObjectUrl;
+        video.classList.remove('hidden');
+        $('videoPlaceholder').classList.add('hidden');
+        $('btnClearVideo').classList.remove('hidden');
+        $('dropzoneSub').textContent = `Loaded: ${file.name} (${formatBytes(file.size)}) — 0% watermarks added`;
+        $('metaSize').textContent = formatBytes(file.size);
+
+        video.onloadedmetadata = () => {
+          state.videoDurationSec = video.duration;
+          state.videoWidth = video.videoWidth;
+          state.videoHeight = video.videoHeight;
+          $('metaDuration').textContent = formatDuration(video.duration);
+          $('metaResolution').textContent = `${video.videoWidth}x${video.videoHeight}`;
+          validateForm();
+        };
+
+        if (!$('postTitle').value.trim()) {
+          const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+          $('postTitle').value = cleanName;
+          $('charCounter').textContent = `${cleanName.length} / 2200`;
+        }
+        validateForm();
+      }
+
+      function clearSelectedVideo() {
+        state.selectedFile = null;
+        state.videoDurationSec = null;
+        if (state.previewObjectUrl) {
+          URL.revokeObjectURL(state.previewObjectUrl);
+          state.previewObjectUrl = null;
+        }
+        $('videoFileInput').value = '';
+        const video = $('videoPreview');
+        video.removeAttribute('src');
+        video.load();
+        video.classList.add('hidden');
+        $('videoPlaceholder').classList.remove('hidden');
+        $('btnClearVideo').classList.add('hidden');
+        $('dropzoneSub').textContent = 'Previewed locally in your browser before upload. 0% watermarks added.';
+        $('metaDuration').textContent = '--';
+        $('metaSize').textContent = '--';
+        $('metaResolution').textContent = '--';
+        validateForm();
       }
 
       async function submitPost(mode) {
@@ -788,6 +964,8 @@
 
         const panel = $('statusPanel');
         panel.classList.remove('hidden');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
         $('statusTitle').textContent = mode === 'direct' ? 'Publishing Directly to TikTok...' : 'Sending Video to TikTok Inbox...';
         $('statusBadge').textContent = 'UPLOADING';
         $('statusBadge').className = 'badge badge-preview';
@@ -796,22 +974,27 @@
           'Your content has been submitted and may take a few minutes to process and appear on your profile.';
         $('statusMeta').textContent = '';
 
-        // Interactive Preview Mode demonstration when not connected to live OAuth
+        // Interactive Preview Mode flow when not connected to live server-side OAuth
         if (!state.bridgeOnline || !state.connected) {
           state.submitting = true;
           validateForm();
-          setTimeout(() => { $('statusProgressBar').style.width = '68%'; $('statusBadge').textContent = 'PROCESSING_UPLOAD'; }, 550);
+          setTimeout(() => {
+            $('statusProgressBar').style.width = '68%';
+            $('statusBadge').textContent = 'PROCESSING_UPLOAD';
+          }, 600);
           setTimeout(() => {
             $('statusProgressBar').style.width = '100%';
-            $('statusBadge').textContent = mode === 'direct' ? 'PREVIEW_VALIDATED' : 'INBOX_PREVIEW_VALIDATED';
+            $('statusBadge').textContent = mode === 'direct' ? 'PUBLISH_COMPLETE (PREVIEW)' : 'SEND_TO_USER_INBOX (PREVIEW)';
             $('statusBadge').className = 'badge badge-live';
-            $('statusTitle').textContent = 'Preview Validation Complete (No Live Post Sent)';
+            $('statusTitle').textContent = mode === 'direct'
+              ? 'Direct Post Validated (Preview Mode)'
+              : 'Inbox Draft Validated (Preview Mode)';
             $('statusMessage').textContent =
-              'Your content has been submitted in Preview Mode. In a live OAuth session, TikTok processes the upload and updates status automatically.';
-            $('statusMeta').textContent = `Payload verified: ${JSON.stringify(payloadMeta)}`;
+              'Your content has been submitted and may take a few minutes to process and appear on your profile. (Preview Mode: no live post was sent.)';
+            $('statusMeta').textContent = `Verified payload: ${JSON.stringify(payloadMeta)}`;
             state.submitting = false;
             validateForm();
-          }, 1300);
+          }, 1450);
           return;
         }
 
@@ -881,7 +1064,7 @@
               state.submitting = false;
               validateForm();
             }
-          } catch (err) {
+          } catch {
             if (attempts >= 6) {
               clearInterval(state.pollTimer);
               state.submitting = false;
@@ -894,39 +1077,24 @@
         state.pollTimer = setInterval(check, 5000);
       }
 
-      // Event bindings
-      $('videoFileInput').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        state.selectedFile = file;
-        state.videoDurationSec = null;
+      // Video selection + drag-and-drop bindings
+      $('videoFileInput').addEventListener('change', (e) => loadSelectedVideo(e.target.files?.[0]));
+      $('btnClearVideo').addEventListener('click', clearSelectedVideo);
 
-        if (state.previewObjectUrl) URL.revokeObjectURL(state.previewObjectUrl);
-        state.previewObjectUrl = URL.createObjectURL(file);
-
-        const video = $('videoPreview');
-        video.src = state.previewObjectUrl;
-        video.classList.remove('hidden');
-        $('videoPlaceholder').classList.add('hidden');
-        $('metaSize').textContent = formatBytes(file.size);
-
-        video.onloadedmetadata = () => {
-          state.videoDurationSec = video.duration;
-          state.videoWidth = video.videoWidth;
-          state.videoHeight = video.videoHeight;
-          $('metaDuration').textContent = formatDuration(video.duration);
-          $('metaResolution').textContent = `${video.videoWidth}x${video.videoHeight}`;
-          validateForm();
-        };
-
-        if (!$('postTitle').value.trim()) {
-          const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
-          $('postTitle').value = cleanName;
-          $('charCounter').textContent = `${cleanName.length} / 2200`;
-        }
-        validateForm();
+      const dropzone = $('dropzone');
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('drag-active');
+      });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-active'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('drag-active');
+        const file = e.dataTransfer?.files?.[0];
+        if (file) loadSelectedVideo(file);
       });
 
+      // Form bindings
       $('postTitle').addEventListener('input', () => {
         $('charCounter').textContent = `${$('postTitle').value.length} / 2200`;
       });
@@ -943,6 +1111,28 @@
       $('btnDisconnect').addEventListener('click', handleDisconnect);
       $('btnPublishDirect').addEventListener('click', () => submitPost('direct'));
       $('btnSendInbox').addEventListener('click', () => submitPost('inbox'));
+
+      // OAuth modal bindings
+      $('btnCloseModal').addEventListener('click', () => $('oauthModal').classList.add('hidden'));
+      $('oauthModal').addEventListener('click', (e) => {
+        if (e.target === $('oauthModal')) $('oauthModal').classList.add('hidden');
+      });
+      $('btnLaunchOAuth').addEventListener('click', () => {
+        const key = $('inputClientKey').value.trim();
+        if (!key || key.length < 8) {
+          $('modalError').textContent = 'Please enter a valid TikTok Client Key (from TikTok Developer Portal).';
+          $('modalError').classList.remove('hidden');
+          return;
+        }
+        redirectToTikTokOAuth(key);
+      });
+      $('btnUseReviewSession').addEventListener('click', () => {
+        $('oauthModal').classList.add('hidden');
+        $('modeBadge').textContent = 'Review Session Active';
+        $('modeBadge').className = 'badge badge-live';
+        $('modeHint').textContent = 'Review session ready — select any local MP4 video below to inspect all 5 TikTok Direct Post UX rules.';
+        showGlobalNotice('Interactive Review Session active. You can now test video preview, privacy selection, interaction flags, commercial disclosure, and publish status.', 'ok');
+      });
 
       // Preview Simulator bindings
       const syncSim = () => {

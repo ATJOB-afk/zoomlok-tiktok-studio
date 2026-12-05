@@ -145,6 +145,7 @@ h3 {
 
 .btn-row {
   display: flex;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
@@ -218,7 +219,7 @@ h3 {
 .stat-val { font-size: 26px; font-weight: 800; color: var(--gold-bright); margin-top: 4px; }
 
 .field { margin-bottom: 18px; }
-.field label {
+.field > label:not(.check-row):not(.toggle-switch) {
   display: block;
   font-size: 13.5px;
   font-weight: 700;
@@ -249,25 +250,33 @@ input:focus, textarea:focus, select:focus {
   border-color: var(--gold-bright);
 }
 
-.check-row {
+.check-row,
+.field label.check-row {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 12px;
+  padding: 11px 14px;
   border-radius: 10px;
   background: rgba(6, 20, 25, 0.45);
   border: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 8px;
+  cursor: pointer;
+  font-weight: 400;
+}
+.check-row:hover:not(.disabled) {
+  border-color: var(--border);
 }
 .check-row.disabled {
-  opacity: 0.5;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 .check-row input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  margin-top: 2px;
+  margin: 2px 0 0 0;
+  flex-shrink: 0;
   accent-color: var(--gold);
+  cursor: pointer;
 }
 
 .switch-row {
@@ -386,3 +395,68 @@ footer {
   gap: 18px;
   flex-wrap: wrap;
 }
+
+/* Modern toggle switch for Commercial Content & AI Disclosure */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--border);
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #f1f6f8;
+  transition: transform 0.18s ease;
+}
+.toggle-switch input:checked + .toggle-slider {
+  background: linear-gradient(135deg, #e5b762, #c9923a);
+  border-color: var(--gold-bright);
+}
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(20px);
+  background: #061419;
+}
+
+/* Modal dialog for TikTok OAuth connection */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(2, 10, 14, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
