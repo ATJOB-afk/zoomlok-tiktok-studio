@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OAuth Callback — ZoomLok Studio</title>
+  <meta name="description" content="Official HTTPS OAuth 2.0 Redirect Callback handler for ZoomLok Studio TikTok Login Kit integration." />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .code-box {
+      background: #041015;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      word-break: break-all;
+      color: var(--gold-bright);
+      margin: 10px 0;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/app-icon-1024.png" alt="ZoomLok Studio Logo" />
+        <span>ZoomLok Studio</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="./index.html">Home</a>
+        <a href="./studio.html">Publish Studio</a>
+        <a href="./analytics.html">Creator Analytics</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap-narrow">
+    <section class="card">
+      <span class="pill">TikTok Login Kit &middot; OAuth 2.0 HTTPS Redirect</span>
+      <h1 style="font-size:30px;margin-top:12px;">TikTok Authorization Callback</h1>
+
+      <div id="stateIdle" class="alert alert-info">
+        This is the official HTTPS OAuth 2.0 Redirect URI for <strong>ZoomLok Studio</strong>
+        (<code>https://atjob-afk.github.io/zoomlok-tiktok-studio/callback.html</code>).
+        Start authorization from <a href="./studio.html">Publish Studio</a> to connect your TikTok account.
+      </div>
+
+      <div id="stateError" class="alert alert-danger hidden" role="alert"></div>
+
+      <div id="stateCode" class="hidden">
+        <div id="bridgeStatus" class="alert alert-info">
+          Authorization code received from TikTok. Attempting secure server-side handoff to your local ZoomLok Studio bridge (<code>http://127.0.0.1:8787</code>)...
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <label>Granted Scopes</label>
+          <div id="grantedScopes" class="code-box">--</div>
+        </div>
+
+        <div class="field">
+          <label>Authorization Code (One-Time Use)</label>
+          <div id="authCodeBox" class="code-box">--</div>
+          <div class="btn-row">
+            <button id="btnCopyUrl" type="button" class="btn btn-primary">Copy Full Callback URL (for CLI)</button>
+            <button id="btnCopyCode" type="button" class="btn btn-secondary">Copy Code Only</button>
+            <a class="btn btn-secondary" href="http://127.0.0.1:8787/studio.html">Open Local Studio</a>
+          </div>
+          <p class="hint" style="margin-top:10px;">
+            For security, <strong>ZoomLok Studio</strong> never stores your TikTok Client Secret in the browser. Token exchange happens exclusively on your local bridge or CLI (<code>npm run publish:auth -- --platform tiktok --manual</code>).
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>&copy; 2026 ZoomLok Studio &middot; Creator Publishing &amp; Analytics Workspace</div>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./studio.html">Publish Studio</a>
+        <a href="./analytics.html">Creator Analytics</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const state = params.get('state') || '';
+      const scopes = params.get('scopes') || '';
+      const error = params.get('error');
+      const errorDesc = params.get('error_description');
+
+      const $ = (id) => document.getElementById(id);
+
+      if (error) {
+        $('stateIdle').classList.add('hidden');
+        $('stateError').classList.remove('hidden');
+        $('stateError').textContent = `TikTok returned an authorization error: ${error}${errorDesc ? ` — ${errorDesc}` : ''}`;
+        return;
+      }
+
+      if (!code) return;
+
+      $('stateIdle').classList.add('hidden');
+      $('stateCode').classList.remove('hidden');
+      $('authCodeBox').textContent = code;
+      $('grantedScopes').textContent = scopes || '(standard requested scopes)';
+
+      const fullUrl = window.location.href;
+
+      $('btnCopyUrl').addEventListener('click', async () => {
+        await navigator.clipboard.writeText(fullUrl);
+        $('btnCopyUrl').textContent = 'Copied Full URL!';
+        setTimeout(() => { $('btnCopyUrl').textContent = 'Copy Full Callback URL (for CLI)'; }, 2000);
+      });
+
+      $('btnCopyCode').addEventListener('click', async () => {
+        await navigator.clipboard.writeText(code);
+        $('btnCopyCode').textContent = 'Copied Code!';
+        setTimeout(() => { $('btnCopyCode').textContent = 'Copy Code Only'; }, 2000);
+      });
+
+      // Automatically complete server-side OAuth exchange if local bridge is running
+      (async () => {
+        try {
+          const res = await fetch('http://127.0.0.1:8787/api/oauth/exchange', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              code,
+              state,
+              scopes,
+              redirect_uri: `${window.location.origin}${window.location.pathname}`,
+            }),
+          });
+          const json = await res.json();
+          if (res.ok && json.ok) {
+            $('bridgeStatus').className = 'alert alert-ok';
+            $('bridgeStatus').textContent = 'Connected! Redirecting you back to ZoomLok Publish Studio...';
+            setTimeout(() => {
+              window.location.href = 'http://127.0.0.1:8787/studio.html?connected=1';
+            }, 900);
+          } else {
+            $('bridgeStatus').className = 'alert alert-warn';
+            $('bridgeStatus').textContent =
+              `Local bridge responded: ${json.error || 'Exchange not matched'}. If you started OAuth from the CLI, click "Copy Full Callback URL (for CLI)" and paste it in your terminal.`;
+          }
+        } catch {
+          $('bridgeStatus').className = 'alert alert-info';
+          $('bridgeStatus').textContent =
+            'Local bridge (127.0.0.1:8787) is not running. If you are authenticating with the ZoomLok CLI, click "Copy Full Callback URL (for CLI)" and paste it into your terminal.';
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "zoomlok-tiktok-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ZoomLok Studio — Public Creator Web Application & Local Production OAuth Bridge for TikTok Open API v2",
+  "scripts": {
+    "start": "node server.mjs",
+    "verify-prefix": "node verify-tiktok.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

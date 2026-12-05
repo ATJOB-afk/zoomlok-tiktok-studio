@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creator Analytics — ZoomLok Studio</title>
+  <meta name="description" content="Inspect your published TikTok videos, views, likes, comments, and shares using TikTok Display API (user.info.basic and video.list)." />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .video-row-thumb {
+      width: 44px;
+      height: 72px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #07191f;
+      border: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(6, 20, 25, 0.7);
+      color: var(--muted);
+    }
+    .badge-live { border-color: rgba(52, 211, 153, 0.6); color: var(--emerald); background: rgba(52, 211, 153, 0.12); }
+    .badge-preview { border-color: rgba(56, 189, 248, 0.55); color: var(--teal); background: rgba(56, 189, 248, 0.12); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/app-icon-1024.png" alt="ZoomLok Studio Logo" />
+        <span>ZoomLok Studio</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="./index.html">Home</a>
+        <a href="./studio.html">Publish Studio</a>
+        <a class="active" href="./analytics.html">Creator Analytics</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px;">
+      <div>
+        <span class="pill">TikTok Display API v2 &middot; user.info.basic &amp; video.list</span>
+        <h1 style="margin-top:10px;margin-bottom:6px;">Creator Analytics</h1>
+        <p class="lead" style="margin:0;">
+          Read-only performance overview for your own connected TikTok videos to improve educational pacing and retention.
+        </p>
+      </div>
+      <div class="btn-row">
+        <span id="analyticsModeBadge" class="badge badge-preview">Checking connection...</span>
+        <button id="btnReloadAnalytics" type="button" class="btn btn-secondary">Refresh Metrics</button>
+        <a class="btn btn-primary" href="./studio.html">Open Publish Studio &rarr;</a>
+      </div>
+    </div>
+
+    <div id="analyticsNotice" class="alert alert-info">
+      Connect your TikTok account in <a href="./studio.html">Publish Studio</a> to load live metrics via <code>/v2/user/info/</code> and <code>/v2/video/list/</code>.
+    </div>
+
+    <!-- Creator Summary Strip -->
+    <section class="card" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <img id="profileAvatar" class="creator-avatar" src="./assets/app-icon-1024.png" alt="Creator profile" />
+        <div>
+          <h2 id="profileName" style="margin:0;font-size:20px;color:var(--text);">ZoomLok Creator (Preview)</h2>
+          <div id="profileSub" style="font-size:13.5px;color:var(--muted);">TikTok Display API Showcase &middot; Own-channel metrics only</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);">
+        Data scope: <code>user.info.basic</code>, <code>video.list</code>
+      </div>
+    </section>
+
+    <!-- KPI Grid -->
+    <section class="grid-4" style="margin-bottom:22px;">
+      <div class="stat-box">
+        <div class="stat-label">Published Videos</div>
+        <div id="kpiVideos" class="stat-val">--</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Views</div>
+        <div id="kpiViews" class="stat-val">--</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Likes</div>
+        <div id="kpiLikes" class="stat-val">--</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Comments &amp; Shares</div>
+        <div id="kpiEngage" class="stat-val">--</div>
+      </div>
+    </section>
+
+    <!-- Video Performance Table -->
+    <section class="card">
+      <h2>Recent Published Videos</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Video</th>
+              <th>Duration</th>
+              <th>Views</th>
+              <th>Likes</th>
+              <th>Comments</th>
+              <th>Shares</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody id="videosTbody">
+            <tr><td colspan="7" style="color:var(--muted);">Loading metrics...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>&copy; 2026 ZoomLok Studio &middot; Creator Publishing &amp; Analytics Workspace</div>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./studio.html">Publish Studio</a>
+        <a href="./analytics.html">Creator Analytics</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+        <a href="mailto:atjob.afk@gmail.com">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const SAMPLE_VIDEOS = [
+        {
+          id: 'sample-01',
+          title: 'Geography Documentary: Why the Mekong Narrows at Ahong (Sample Preview)',
+          duration: 54,
+          view_count: 18420,
+          like_count: 1490,
+          comment_count: 86,
+          share_count: 214,
+          cover_image_url: './assets/app-icon-1024.png',
+          share_url: '',
+        },
+        {
+          id: 'sample-02',
+          title: 'Border Cartography: How Three Rivers Shaped an Ancient Trade Corridor (Sample Preview)',
+          duration: 58,
+          view_count: 12950,
+          like_count: 980,
+          comment_count: 54,
+          share_count: 142,
+          cover_image_url: './assets/app-icon-1024.png',
+          share_url: '',
+        },
+        {
+          id: 'sample-03',
+          title: 'Deep Geo-Story: The 3.8 km Sea Gap Between Today and Tomorrow (Sample Preview)',
+          duration: 112,
+          view_count: 27310,
+          like_count: 2610,
+          comment_count: 173,
+          share_count: 498,
+          cover_image_url: './assets/app-icon-1024.png',
+          share_url: '',
+        },
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+
+      function renderData(profile, videos, isLive) {
+        $('profileAvatar').src = profile?.avatar_url || './assets/app-icon-1024.png';
+        $('profileName').textContent = profile?.display_name || 'ZoomLok Creator (Preview)';
+        $('profileSub').textContent = isLive
+          ? `Connected TikTok open_id: ${(profile?.open_id || '').slice(0, 10)}...`
+          : 'Sample showcase data — connect your TikTok account via the local OAuth bridge to view live channel metrics.';
+
+        const totalViews = videos.reduce((s, v) => s + Number(v.view_count || 0), 0);
+        const totalLikes = videos.reduce((s, v) => s + Number(v.like_count || 0), 0);
+        const totalEngage = videos.reduce((s, v) => s + Number(v.comment_count || 0) + Number(v.share_count || 0), 0);
+
+        $('kpiVideos').textContent = fmt(videos.length);
+        $('kpiViews').textContent = fmt(totalViews);
+        $('kpiLikes').textContent = fmt(totalLikes);
+        $('kpiEngage').textContent = fmt(totalEngage);
+
+        const tbody = $('videosTbody');
+        tbody.innerHTML = '';
+
+        if (!videos.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">No published TikTok videos returned yet for this account.</td></tr>';
+          return;
+        }
+
+        for (const v of videos) {
+          const tr = document.createElement('tr');
+          const safeTitle = (v.title || v.video_description || '(Untitled video)').slice(0, 110);
+          tr.innerHTML = `
+            <td>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img class="video-row-thumb" src="${v.cover_image_url || './assets/app-icon-1024.png'}" alt="" />
+                <span style="font-weight:600;"></span>
+              </div>
+            </td>
+            <td>${Number(v.duration || 0)}s</td>
+            <td>${fmt(v.view_count)}</td>
+            <td>${fmt(v.like_count)}</td>
+            <td>${fmt(v.comment_count)}</td>
+            <td>${fmt(v.share_count)}</td>
+            <td>${v.share_url ? `<a href="${v.share_url}" target="_blank" rel="noopener">View on TikTok</a>` : '<span style="color:var(--muted);">Preview</span>'}</td>
+          `;
+          tr.querySelector('span').textContent = safeTitle;
+          tbody.appendChild(tr);
+        }
+      }
+
+      async function loadAnalytics() {
+        try {
+          const res = await fetch('/api/videos', { cache: 'no-store' });
+          if (!res.ok) throw new Error('not-connected');
+          const json = await res.json();
+          if (json.error) throw new Error(json.error);
+
+          $('analyticsModeBadge').textContent = 'Live Display API';
+          $('analyticsModeBadge').className = 'badge badge-live';
+          $('analyticsNotice').className = 'alert alert-ok';
+          $('analyticsNotice').textContent = 'Showing live metrics fetched directly from TikTok Display API v2 for your connected account.';
+          renderData(json.user, json.videos || [], true);
+        } catch {
+          $('analyticsModeBadge').textContent = 'Preview Mode';
+          $('analyticsModeBadge').className = 'badge badge-preview';
+          $('analyticsNotice').className = 'alert alert-info';
+          $('analyticsNotice').innerHTML =
+            'Displaying sample educational documentary metrics in public preview mode. Connect your TikTok account in <a href="./studio.html">Publish Studio</a> (with the local OAuth bridge running) to load live Display API analytics.';
+          renderData({ display_name: 'ZoomLok Creator (Preview)' }, SAMPLE_VIDEOS, false);
+        }
+      }
+
+      $('btnReloadAnalytics').addEventListener('click', loadAnalytics);
+      loadAnalytics();
+    })();
+  </script>
+</body>
+</html>

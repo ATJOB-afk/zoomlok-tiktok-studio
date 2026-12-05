@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — ZoomLok Studio</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/app-icon-1024.png" alt="ZoomLok Studio Logo" />
+        <span>ZoomLok Studio</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="./index.html">Home</a>
+        <a href="./studio.html">Publish Studio</a>
+        <a href="./analytics.html">Creator Analytics</a>
+        <a class="active" href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap-narrow">
+    <span class="pill">Privacy &amp; Data Protection</span>
+    <h1>Privacy Policy</h1>
+    <p class="lead">Effective Date: December 4, 2026 &middot; Application: <strong>ZoomLok Studio</strong></p>
+
+    <section class="card">
+      <h2>1. Overview</h2>
+      <p>
+        <strong>ZoomLok Studio</strong> respects creator privacy and operates strictly under data-minimization principles.
+        This Privacy Policy explains what information we access when you authorize your TikTok account via OAuth 2.0,
+        how that data is used, how it is protected, and how you can revoke access or delete your data at any time.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>2. Information We Access via TikTok Open API</h2>
+      <p>We request only the minimum TikTok OAuth 2.0 scopes explicitly approved by the user:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>TikTok Scope</th>
+            <th>Data Accessed</th>
+            <th>Purpose in ZoomLok Studio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>user.info.basic</code></td>
+            <td>Open ID, display nickname, avatar URL</td>
+            <td>Displays the connected TikTok creator identity in the Publish Studio and Analytics views so users always confirm which account they are publishing to.</td>
+          </tr>
+          <tr>
+            <td><code>video.upload</code></td>
+            <td>Draft upload initialization &amp; chunk transfer</td>
+            <td>Allows creators to send watermark-free video files directly to their TikTok App Inbox as drafts upon explicit user click.</td>
+          </tr>
+          <tr>
+            <td><code>video.publish</code></td>
+            <td>Creator posting eligibility (<code>creator_info</code>), Direct Post init, publish status</td>
+            <td>Populates live privacy options, interaction caps, max duration limits, and publishes creator-approved videos directly to TikTok.</td>
+          </tr>
+          <tr>
+            <td><code>video.list</code></td>
+            <td>Public metadata and aggregate counts (views, likes, comments, shares) of the creator's own videos</td>
+            <td>Renders the Creator Analytics dashboard so creators can analyze video performance.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;color:var(--muted);">
+        We do <strong>not</strong> access passwords, direct messages, contact lists, private follower personal data, or
+        any unauthorized third-party accounts.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>3. How We Use &amp; Store Data</h2>
+      <ul>
+        <li><strong>Local-First Session Security:</strong> OAuth access tokens and refresh tokens are stored strictly in restricted user-controlled storage (<code>chmod 600</code> on the creator's local studio server) and are never exposed in client-side source code or shared with external third parties.</li>
+        <li><strong>No Video Retention on External Servers:</strong> Video files selected in Publish Studio are previewed locally in the browser and streamed directly to TikTok's official upload endpoints (<code>open.tiktokapis.com</code>) only after explicit user confirmation.</li>
+        <li><strong>No Sale or Advertising Use:</strong> ZoomLok Studio never sells, rents, profiles, or transfers TikTok API data to advertisers, data brokers, or third-party AI training datasets.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. Data Retention, Revocation &amp; Deletion</h2>
+      <p>
+        You may revoke ZoomLok Studio's access at any time by:
+      </p>
+      <ol>
+        <li>Clicking <strong>Disconnect TikTok</strong> inside <a href="./studio.html">ZoomLok Publish Studio</a>, which immediately clears local session tokens and cached creator metadata; and/or</li>
+        <li>Opening the TikTok mobile app &rarr; <em>Profile &rarr; Menu &rarr; Settings and privacy &rarr; Security &rarr; Manage app permissions</em> &rarr; selecting <strong>ZoomLok Studio</strong> &rarr; tapping <strong>Remove access</strong>.</li>
+      </ol>
+      <p>
+        For data deletion inquiries or privacy questions, please submit a request via our
+        <a href="https://github.com/ATJOB-afk/zoomlok-tiktok-studio/issues" target="_blank" rel="noopener">Privacy &amp; Support Portal</a>.
+        All verified deletion requests are completed within 7 business days.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>&copy; 2026 ZoomLok Studio</div>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./studio.html">Publish Studio</a>
+        <a href="./analytics.html">Analytics</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
